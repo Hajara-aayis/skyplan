@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>SkyPlan</title>
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+<body>
+    <header class="header">
+        <div class="container">
+        <h1>SkyPlan</h1>
+        <p>Weather that helps you plan.</p>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <a href="#journey-planner">Plan a Journey</a>
+        <a href="#city-weather">City Weather</a>
+    </nav>
+    <main>
+        <section id="journey-planner">
+        <h2>Plan Your Journey</h2>
+        <p>Find a better time to leave based on rain forecasts</p>
+        <div id="saved-trips" aria-label="Saved trips"></div>
+        <form id="journey-form" novalidate aria-label="Journey planning form">
+            <div class="form-group">
+                <label for="origin">Starting Location</label>
+                <input type="text" id="origin" name="origin" placeholder="e.g. Maggona" autocomplete="off" required>
+                <button type="button" id="locate-btn" class="secondary">Use my location</button>
+            </div>
+
+            <div class="form-group">
+                <label for="destination">Destination</label>
+                <input type="text" id="destination" name="destination" placeholder="e.g. Colombo" autocomplete="off" required>
+            </div>   
+            <div class="form-group">
+            <label for="departure-date">Departure Date</label>
+            <input type="date" id="departure-date" name="departure-date"required>
+            </div>
+
+            <div class="form-group">
+                <label for="earliest-departure">Earliest Departure</label>
+                <input type="time" id="earliest-departure" name="earliest-departure" required>
+            </div>
+
+            <div class="form-group">
+                <label for="latest-departure">Latest Departure</label>
+                <input type="time" id="latest-departure" name="latest-departure" required>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Journey Duration (minutes)</label>
+                <input
+                    type="number" id="duration" name="duration" min="5" max="1440" placeholder="e.g. 60" required>
+            </div>
+
+            <div class="form-group">
+                <label for="travel-mode">Travel Mode</label>
+                <select id="travel-mode" name="travel-mode" required>
+                    <option value="">Select your travel mode</option>
+                    <option value="walking">Walking</option>
+                    <option value="bus">Bus</option>
+                    <option value="motorbike">Motorbike</option>
+                    <option value="three-wheeler">Three-wheeler</option>
+                </select>
+            </div>
+
+    
+            <p class="hint">Enter town or city names, not street addresses. Times are Sri Lanka time. A latest time before the earliest means the next day.</p>
+            <div class="error" id="journey-error" role="alert" hidden></div>
+            <button type="submit" id="journey-btn">Find the Best Time to Leave</button> 
+        </form>
+        <div id="journey-result" aria-live="polite" hidden></div>
+        </section>
+
+        <section id="city-weather">
+        <h2>Check City Weather</h2>
+        <p>Check current conditions and hourly forecasts for a town or city in Sri Lanka</p>
+        <div class="weather-card">
+
+            <!-- City Search -->
+            <form id="city-weather-form" class="search" novalidate>
+                <label for="city-search">Enter City Name</label>
+            <input type="text" id="city-search" placeholder="Enter city name" spellcheck="false" required>
+                <button type="submit" id="search-btn">
+                    Search
+                </button>
+            </form>
+
+            <!-- Error Message -->
+            <div class="error" id="weather-error" role="alert" hidden></div>
+
+            <!-- Current Weather -->
+            <div class="weather" id="current-weather" hidden>
+
+        <div class="weather-main">
+            <div class="weather-icon" id="weather-icon" role="img"></div>
+            <h2 class="temp" id="temperature">--°C</h2>
+            <h3 class="city" id="city-name">City Name</h3>
+            <p class="description" id="weather-description">Weather condition</p>
+        </div>
+
+            <div class="weather-details">
+            <div class="detail">
+                <p>Feels Like</p>
+                <span id="feels-like">--°C</span>
+            </div>
+            <div class="detail">
+                <p>Humidity</p>
+                <span id="humidity">--%</span>
+            </div>
+            <div class="detail">
+                <p>Wind Speed</p>
+                <span id="wind-speed">-- km/h</span>
+            </div>
+
+        </div>
+
+    </div>
+            <!-- 24-Hour Forecast -->
+            <div class="hourly-forecast" id="hourly-forecast" hidden>
+                <h3>Next 24 Hours</h3>
+                <div class="hourly-list" id="hourly-list">
+                    <!-- Hourly forecast items will be added using JavaScript -->
+                </div>
+            </div>
+
+        </div>
+        </section>
+    </main>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
