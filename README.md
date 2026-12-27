@@ -1,8 +1,10 @@
 # SkyPlan
 Weather that helps you plan. SkyPlan answers one question for travel in Sri Lanka: when should I leave to avoid rain?
+Live demo: https://skyplan-six.vercel.app/
 
 ## Features
 Place suggestions, use my location, saved trips (kept in your browser), rain timeline, city weather.
+
 
 ## How the recommendation works
 1. Lists departure times every 30 minutes in your window (overnight allowed, past times removed).
