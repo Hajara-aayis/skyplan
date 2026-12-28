@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>SkyPlan</title>
+        <title>SkyPlan | Weather and Journey Planning</title>
         <link rel="stylesheet" href="css/style.css">
     </head>
 <body>
@@ -22,7 +22,7 @@
         <section id="journey-planner">
         <h2>Plan Your Journey</h2>
         <p>Find a better time to leave based on rain forecasts</p>
-        <div id="saved-trips" aria-label="Saved trips"></div>
+        <div id="saved-trips" aria-label="Saved routes"></div>
         <form id="journey-form" novalidate aria-label="Journey planning form">
             <div class="form-group">
                 <label for="origin">Starting Location</label>
@@ -36,7 +36,7 @@
             </div>   
             <div class="form-group">
             <label for="departure-date">Departure Date</label>
-            <input type="date" id="departure-date" name="departure-date"required>
+            <input type="date" id="departure-date" name="departure-date" required>
             </div>
 
             <div class="form-group">
@@ -50,9 +50,9 @@
             </div>
 
             <div class="form-group">
-                <label for="duration">Journey Duration (minutes)</label>
+                <label for="duration">Travel time in minutes (optional)</label>
                 <input
-                    type="number" id="duration" name="duration" min="5" max="1440" placeholder="e.g. 60" required>
+                    type="number" id="duration" name="duration" min="5" max="1440" placeholder="Leave empty to estimate">
             </div>
 
             <div class="form-group">
@@ -82,7 +82,7 @@
             <!-- City Search -->
             <form id="city-weather-form" class="search" novalidate>
                 <label for="city-search">Enter City Name</label>
-            <input type="text" id="city-search" placeholder="Enter city name" spellcheck="false" required>
+            <input type="text" id="city-search" name="city-search" placeholder="Enter city name" spellcheck="false" required>
                 <button type="submit" id="search-btn">
                     Search
                 </button>
@@ -92,11 +92,11 @@
             <div class="error" id="weather-error" role="alert" hidden></div>
 
             <!-- Current Weather -->
-            <div class="weather" id="current-weather" hidden>
+            <div class="weather" id="current-weather" aria-label="Current city weather" hidden>
 
         <div class="weather-main">
             <div class="weather-icon" id="weather-icon" role="img"></div>
-            <h2 class="temp" id="temperature">--°C</h2>
+            <p class="temp" id="temperature">--°C</p>
             <h3 class="city" id="city-name">City Name</h3>
             <p class="description" id="weather-description">Weather condition</p>
         </div>

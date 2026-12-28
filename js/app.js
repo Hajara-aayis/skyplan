@@ -145,14 +145,14 @@ handle($("journey-form"), $("journey-btn"), "journey-error", async () => {
     const date = dateInput.value;
     const earliest = $("earliest-departure").value;
     const latest = $("latest-departure").value;
-    const duration = Number($("duration").value);
+    const own = $("duration").value.trim(); // optional
     const mode = MODES[$("travel-mode").value];
 
     if (!date || date < dateInput.min || date > dateInput.max) return error("Choose a date within the next 7 days.", "departure-date");
     if (!earliest) return error("Enter the earliest time you can leave.", "earliest-departure");
     if (!latest) return error("Enter the latest time you can leave.", "latest-departure");
     if (!mode) return error("Select your travel mode.", "travel-mode");
-    if (!(duration >= 5 && duration <= mode.max)) return error(`Enter a duration from 5 to ${mode.max} minutes for this travel mode.`, "duration");
+    if (($("duration").validity.badInput) || (own && !(Number(own) >= 5 && Number(own) <= mode.max))) return error(`Enter 5 to ${mode.max} minutes, or leave it empty.`, "duration");
 
     const range = departureWindow(date, earliest, latest, Date.now());
     if (range.error) return error(range.error, "latest-departure");
@@ -165,15 +165,16 @@ handle($("journey-form"), $("journey-btn"), "journey-error", async () => {
     if (from.id === to.id) return error("Start and destination are the same place.", "destination");
 
     const route = await getRoute(from, to);
+    const modeName = $("travel-mode").value;
+    const duration = own ? Number(own) : estimateMinutes(modeName, route.km, route.driveMinutes);
+    if (duration > mode.max) return error(`This trip takes about ${duration} minutes this way, which is too long. Choose another travel mode.`, "travel-mode");
     const data = await Promise.all(route.points.map(forecast));
     const step = duration * 60000 / (route.points.length - 1);
 
     const options = range.times.map(t => {
         const points = data.map((d, i) => rainAt(d, t + i * step));
         if (points.includes(null)) return null;
-        const chance = Math.max(...points.map(p => p.chance));
-        const mm = Math.max(...points.map(p => p.mm));
-        return { t, chance, mm, score: chance + mm * 10 };
+        return { t, ...scoreOption(points) };
     }).filter(Boolean);
     if (!options.length) return error("No forecast is available for that time. Choose an earlier date.", "departure-date");
 
@@ -183,11 +184,12 @@ handle($("journey-form"), $("journey-btn"), "journey-error", async () => {
     if (options.length > 1) {
         reason += best.score === worst.score
             ? " All times in your window look the same."
-            : ` The wettest option, ${clock(worst.t)}, has up to ${worst.chance}% (${worst.mm} mm per hour).`;
+            : ` The riskiest time, ${clock(worst.t)}, has up to ${worst.chance}% chance and ${worst.mm} mm per hour.`;
     }
 
     const card = el("div", undefined, "best-card");
     card.append(el("h3", `Leave at ${clock(best.t)}`), el("p", `Arrive about ${clock(best.t + duration * 60000)}. ${reason}`),
+        el("p", own ? `Using your travel time of ${duration} minutes.` : `Estimated travel time: about ${duration} minutes, without traffic or stops.`),
         el("p", best.chance >= mode.limit || best.mm >= 1 ? `Rain is possible. ${mode.tip}` : "Low rain risk for your trip."));
 
     const timeline = el("div", undefined, "timeline");
@@ -200,32 +202,22 @@ handle($("journey-form"), $("journey-btn"), "journey-error", async () => {
         timeline.append(slot);
     });
 
-    const save = el("button", "Save this trip", "secondary");
+    const save = el("button", "Save this route", "secondary");
     save.type = "button";
     save.addEventListener("click", () => {
-        const trip = { from, to, duration, mode: $("travel-mode").value };
+        const trip = { from, to, duration: own, mode: $("travel-mode").value };
         const others = readTrips().filter(x => x.from.name !== from.name || x.to.name !== to.name);
-        save.textContent = writeTrips([trip, ...others].slice(0, 5)) ? "Trip saved" : "Could not save in this browser";
+        save.textContent = writeTrips([trip, ...others].slice(0, 5)) ? "Route saved" : "Could not save in this browser";
     });
 
     const note = route.road
-        ? "Checks five points along a suggested driving route. Your bus or walking path may differ."
-        : "Road route unavailable, so this checks a straight line between the places.";
+        ? "Checks five points along a driving route, assuming steady speed. It does not follow actual bus routes or walking paths."
+        : "Road route unavailable, so this checks a straight line and the travel time is a very rough guess.";
     result.replaceChildren(card, timeline, save, el("p", `${note} Forecasts can change.`, "note"));
     result.hidden = false;
 });
 
 // ---------- City weather ----------
-function describe(code) {
-    if (code === 0) return ["☀️", "Clear"];
-    if (code <= 3) return ["⛅", "Cloudy"];
-    if (code <= 48) return ["🌫️", "Fog"];
-    if (code <= 67) return ["🌧️", "Rain"];
-    if (code <= 77) return ["❄️", "Snow"];
-    if (code <= 82) return ["🌦️", "Showers"];
-    return ["⛈️", "Thunderstorm"];
-}
-
 handle($("city-weather-form"), $("search-btn"), "weather-error", async () => {
     $("current-weather").hidden = true;
     $("hourly-forecast").hidden = true;
@@ -277,10 +269,13 @@ async function getRoute(from, to) {
             const [longitude, latitude] = line[total.findIndex(d => d >= f * total.at(-1))];
             return { latitude, longitude };
         });
-        return { points, road: true };
+        return { points, road: true, km: data.routes[0].distance / 1000, driveMinutes: data.routes[0].duration / 60 };
     } catch {
         const middle = { latitude: (from.latitude + to.latitude) / 2, longitude: (from.longitude + to.longitude) / 2 };
-        return { points: [from, middle, to], road: false };
+        // rough guess: roads about 1.3 times the straight line, driven at 30 km/h
+        const rad = Math.PI / 180;
+        const km = 1.3 * 6371 * rad * Math.hypot(to.latitude - from.latitude, (to.longitude - from.longitude) * Math.cos(middle.latitude * rad));
+        return { points: [from, middle, to], road: false, km, driveMinutes: km * 2 };
     }
 }
 
@@ -298,9 +293,12 @@ $("locate-btn").addEventListener("click", () => {
     }, failed, { timeout: 10000 });
 });
 
-// ---------- Saved trips ----------
+// ---------- Saved routes ----------
 function readTrips() {
-    try { return JSON.parse(localStorage.getItem("skyplan-trips")) || []; } catch { return []; }
+    try {
+        const saved = JSON.parse(localStorage.getItem("skyplan-trips"));
+        return Array.isArray(saved) ? saved.filter(t => t?.from?.name && t?.to?.name) : [];
+    } catch { return []; }
 }
 function writeTrips(trips) {
     try { localStorage.setItem("skyplan-trips", JSON.stringify(trips)); } catch { return false; }
@@ -311,11 +309,11 @@ function showTrips() {
     $("saved-trips").replaceChildren(...readTrips().flatMap((trip, i) => {
         const use = el("button", `${trip.from.name} to ${trip.to.name}`);
         const remove = el("button", "✕");
-        remove.setAttribute("aria-label", "Delete saved trip");
+        remove.setAttribute("aria-label", "Delete saved route");
         use.addEventListener("click", () => {
             choose($("origin"), trip.from);
             choose($("destination"), trip.to);
-            $("duration").value = trip.duration;
+            $("duration").value = trip.duration || "";
             $("travel-mode").value = trip.mode;
             $("journey-result").hidden = true;
         });
