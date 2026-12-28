@@ -10,12 +10,12 @@ Weather that helps you plan. SkyPlan answers one question for travel in Sri Lank
 ### Journey Planner
 ![Journey planner](screenshots/journey-planner.png)
 
-![Journey planner results](screenshots/journey-planner-results.png)
+![Journey planner results](screenshots/journey-planner-1.png)
 
 ### City Weather
 ![City weather](screenshots/city-weather.png)
 
-![City weather details](screenshots/city-weather-details.png)
+![City weather details](screenshots/city-weather-match.png)
 
 ## Features
 Place suggestions, use my location, saved routes (kept in your browser), rain timeline, city weather.
