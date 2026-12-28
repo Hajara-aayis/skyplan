@@ -2,19 +2,19 @@
 Weather that helps you plan. SkyPlan answers one question for travel in Sri Lanka: **when should I leave to avoid rain?**
 
 ## Screenshots
-## Screenshots
 
 ### SkyPlan Overview
 ![SkyPlan full page](screenshots/full-page.png)
 
 ### Journey Planner
 ![Journey planner](screenshots/journey-planner.png)
-
+### Journey Planner with information filled
 ![Journey planner results](screenshots/journey-planner-1.png)
 
 ### City Weather
 ![City weather](screenshots/city-weather.png)
 
+### City Weather closest name matches
 ![City weather details](screenshots/city-weather-match.png)
 
 ## Features
